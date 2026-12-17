@@ -8,6 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Checkbox } from '@/components/ui/checkbox';
 import InputError from '@/components/input-error';
 import { AutoTranslateButton } from '@/components/AutoTranslateButton';
+import { SeoMetaCard } from '@/components/admin/SeoMetaCard';
 import { TiptapEditor } from '@/components/TiptapEditor';
 import { TagInputWithSuggestions } from '@/components/ui/tag-input-with-suggestions';
 import { useState, useEffect } from 'react';
@@ -49,6 +50,10 @@ export default function CreateProject({ allTechnologies, allTypes, allCategories
         show_in_cv: true,
         project_type_names: [] as string[],
         project_category_names: [] as string[],
+        meta_title_id: '',
+        meta_title_en: '',
+        meta_description_id: '',
+        meta_description_en: '',
     });
 
     const handleSubmit = (e: React.FormEvent) => {
@@ -336,6 +341,22 @@ export default function CreateProject({ allTechnologies, allTypes, allCategories
                             </div>
                         </CardContent>
                     </Card>
+
+                    <SeoMetaCard
+                        pathPrefix="/projects"
+                        slug={data.slug}
+                        fallbackTitleId={data.title_id}
+                        fallbackTitleEn={data.title_en}
+                        fallbackExcerptId={data.excerpt_id}
+                        fallbackExcerptEn={data.excerpt_en}
+                        fallbackContentId={data.content_id}
+                        fallbackContentEn={data.content_en}
+                        metaTitleId={data.meta_title_id}
+                        metaTitleEn={data.meta_title_en}
+                        metaDescriptionId={data.meta_description_id}
+                        metaDescriptionEn={data.meta_description_en}
+                        onChange={(field, value) => setData(field, value)}
+                    />
 
                     {/* Actions */}
                     <div className="flex flex-col-reverse sm:flex-row justify-end gap-2 sm:gap-4">

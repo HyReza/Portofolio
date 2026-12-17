@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\SeoService;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -53,7 +54,15 @@ class Blog extends Model
                 $wordCount = str_word_count(strip_tags($content));
                 $blog->reading_time = max(1, (int) ceil($wordCount / 200));
             }
+
+            // Ensure published posts always have a published_at timestamp so they appear publicly & in sitemap
+            if ($blog->status === 'published' && empty($blog->published_at)) {
+                $blog->published_at = now();
+            }
         });
+
+        static::saved(fn () => SeoService::clearCache());
+        static::deleted(fn () => SeoService::clearCache());
     }
 
     // ── Relationships ──

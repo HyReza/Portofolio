@@ -49,15 +49,25 @@ export function BlurIn({ children, delay = 0, duration = 1, className = '' }: Re
 }
 
 /* ── GSAP Text Split Reveal ── */
-export function TextReveal({ children, className = '', delay = 0 }: { children: string; className?: string; delay?: number }) {
-    const ref = useRef<HTMLDivElement>(null);
+export function TextReveal({
+    children,
+    className = '',
+    delay = 0,
+    as = 'div',
+}: {
+    children: string;
+    className?: string;
+    delay?: number;
+    as?: 'div' | 'h1' | 'h2' | 'h3';
+}) {
+    const ref = useRef<HTMLDivElement & HTMLHeadingElement>(null);
 
     useEffect(() => {
         const el = ref.current;
         if (!el) return;
 
         // Split into words then chars
-        const text = el.innerText;
+        const text = children;
         el.innerHTML = '';
         text.split(' ').forEach((word, wi) => {
             const wordSpan = document.createElement('span');
@@ -98,9 +108,10 @@ export function TextReveal({ children, className = '', delay = 0 }: { children: 
 
         observer.observe(el);
         return () => observer.disconnect();
-    }, [delay]);
+    }, [delay, children]);
 
-    return <div ref={ref} className={className}>{children}</div>;
+    const Tag = as;
+    return <Tag ref={ref} className={className}>{children}</Tag>;
 }
 
 /* ── Magnetic Button ── */

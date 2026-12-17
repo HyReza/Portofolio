@@ -23,28 +23,42 @@ export default function About({ profiles, educations, careers, skillCategories, 
     const { lang, t } = useApp();
     const pv = (key: string) => lang === 'id' ? (profiles[key]?.value_id || profiles[key]?.value_en || '') : (profiles[key]?.value_en || profiles[key]?.value_id || '');
 
-    const pageTitle = pv('about_page_title') || t('About Me', 'Tentang Saya');
+    const profileName = pv('name') || 'Reza Edi Saputra';
+    const profileJobTitle = pv('title') || 'AI Engineer & Full-Stack Developer';
+    const pageTitle = lang === 'id'
+        ? `Tentang ${profileName} - ${profileJobTitle}`
+        : `About ${profileName} - ${profileJobTitle}`;
 
     // JSON-LD Schema
     const skillsSchema = {
-        "@context": "https://schema.org",
-        "@type": "ItemList",
-        "name": "Skills & Expertise",
-        "description": "Technical and non-technical professional skills.",
-        "itemListElement": skillCategories.flatMap((cat, cIdx) =>
-            cat.skills.map((s, sIdx) => ({
-                "@type": "ListItem",
-                "position": cIdx * 100 + sIdx + 1,
-                "item": { "@type": "DefinedTerm", "name": s.name_en || s.name_id, "inDefinedTermSet": cat.name_en || cat.name_id }
-            }))
-        )
+        "@type": "ProfilePage",
+        "name": pageTitle,
+        "description": pv('about_page_subtitle') || pv('about_page_bio') || pv('bio') || '',
+        "mainEntity": {
+            "@type": "Person",
+            "name": profileName,
+            "jobTitle": profileJobTitle,
+            "knowsAbout": skillCategories.flatMap((cat) =>
+                cat.skills.map((s) => s.name_en || s.name_id)
+            ),
+            "alumniOf": educations.map((e) => ({
+                "@type": "CollegeOrUniversity",
+                "name": lang === 'id' ? (e.institution || e.institution_en) : (e.institution_en || e.institution),
+            })),
+        },
     };
 
     return (
         <PublicLayout>
             <SeoHead
                 title={pageTitle}
-                description={pv('about_page_bio') || pv('bio') || ''}
+                description={pv('about_page_subtitle') || pv('about_page_bio') || pv('bio') || ''}
+                type="profile"
+                appendBrand={false}
+                breadcrumbs={[
+                    { name: t('Home', 'Beranda'), path: '/' },
+                    { name: t('About', 'Tentang'), path: '/about' },
+                ]}
                 schemaMarkup={skillsSchema}
             />
 

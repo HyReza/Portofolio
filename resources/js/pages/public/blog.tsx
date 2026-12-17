@@ -24,12 +24,29 @@ interface BlogPost {
     view_count: number;
 }
 
+interface PaginationLink {
+    url: string | null;
+    label: string;
+    active: boolean;
+}
+
+interface PaginatedBlogs {
+    data: BlogPost[];
+    current_page?: number;
+    last_page?: number;
+    prev_page_url?: string | null;
+    next_page_url?: string | null;
+    links?: PaginationLink[];
+}
+
 export default function Blog({ 
     blogs, 
+    initialSearch = '',
     bookmarkedIds = [], 
     likedIds = [] 
 }: { 
-    blogs: { data: BlogPost[] }; 
+    blogs: PaginatedBlogs; 
+    initialSearch?: string;
     bookmarkedIds?: number[]; 
     likedIds?: number[];
 }) {
@@ -40,8 +57,9 @@ export default function Blog({
     const { props } = usePage<any>();
     const auth = props.auth as { user: { id: number; name: string; email: string; avatar: string | null; role?: string } | null };
     const user = auth?.user;
+    const baseUrl = ((props.seoBaseUrl as string) || (typeof window !== 'undefined' ? window.location.origin : '')).replace(/\/+$/, '');
 
-    const [searchQuery, setSearchQuery] = useState('');
+    const [searchQuery, setSearchQuery] = useState(initialSearch);
     const [selectedTag, setSelectedTag] = useState<string>('All');
     const [filterBookmarkedOnly, setFilterBookmarkedOnly] = useState(false);
 
@@ -73,16 +91,53 @@ export default function Blog({
         });
     }, [posts, searchQuery, selectedTag, filterBookmarkedOnly, bookmarkedIds, lang]);
 
+    const currentPage = blogs.current_page || 1;
+    const lastPage = blogs.last_page || 1;
+    const prevCanonical = currentPage > 1 ? (currentPage === 2 ? `${baseUrl}/blog` : `${baseUrl}/blog?page=${currentPage - 1}`) : null;
+    const nextCanonical = currentPage < lastPage ? `${baseUrl}/blog?page=${currentPage + 1}` : null;
+    const pageTitle = currentPage > 1
+        ? t(`Blog & Tech Articles - Page ${currentPage}`, `Blog & Artikel Teknologi - Halaman ${currentPage}`)
+        : t('Blog & Tech Articles', 'Blog & Artikel Teknologi');
+
     return (
         <PublicLayout>
             <SeoHead 
-                title={t('Blog', 'Blog')} 
-                description={t('Thoughts, tutorials & insights about software development.', 'Pemikiran, tutorial & wawasan tentang pengembangan perangkat lunak.')}
+                title={pageTitle}
+                description={t(
+                    'Collection of articles, tutorials, and practical guides on AI, Software Engineering, Laravel, React, and Web Development.',
+                    'Kumpulan artikel, tutorial, dan panduan praktis tentang AI, Software Engineering, Laravel, React, dan Web Development.'
+                )}
+                keywords={allTags.filter((tag) => tag !== 'All').join(', ')}
+                prevUrl={prevCanonical}
+                nextUrl={nextCanonical}
+                breadcrumbs={[
+                    { name: t('Home', 'Beranda'), path: '/' },
+                    { name: 'Blog', path: '/blog' },
+                ]}
+                schemaMarkup={[
+                    {
+                        '@type': 'Blog',
+                        name: pageTitle,
+                        url: `${baseUrl}/blog`,
+                    },
+                    ...(posts.length > 0
+                        ? [{
+                            '@type': 'ItemList',
+                            name: t('Blog Articles', 'Daftar Artikel Blog'),
+                            itemListElement: posts.map((post, index) => ({
+                                '@type': 'ListItem',
+                                position: index + 1,
+                                url: `${baseUrl}/blog/${post.slug}`,
+                                name: lang === 'id' ? (post.title_id || post.title_en) : (post.title_en || post.title_id),
+                            })),
+                        }]
+                        : []),
+                ]}
             />
             <section className="py-24 sm:py-32">
                 <div className="mx-auto max-w-7xl px-5 sm:px-8">
                     <FadeUp><p className={`text-xs font-bold uppercase tracking-[0.25em] ${dk ? 'text-indigo-400/50' : 'text-indigo-500'}`}>{t('Articles', 'Artikel')}</p></FadeUp>
-                    <TextReveal className="mt-3 text-4xl font-black sm:text-5xl">{t('Blog', 'Blog')}</TextReveal>
+                    <TextReveal as="h1" className="mt-3 text-4xl font-black sm:text-5xl">{t('Blog', 'Blog')}</TextReveal>
                     <FadeUp delay={0.4}><p className={`mt-4 max-w-md text-lg ${dk ? 'text-white/40' : 'text-gray-500'}`}>{t('Thoughts, tutorials & insights.', 'Pemikiran, tutorial & wawasan.')}</p></FadeUp>
 
                     {/* Search & Filter Section */}
@@ -207,6 +262,47 @@ export default function Blog({
                                 </motion.article>
                             ))}
                         </div>
+                    )}
+
+                    {/* Crawlable Pagination Links */}
+                    {lastPage > 1 && blogs.links && (
+                        <nav aria-label={t('Blog pagination', 'Navigasi halaman blog')} className="mt-14 flex flex-wrap items-center justify-center gap-2">
+                            {blogs.links.map((link, idx) => {
+                                const label = link.label
+                                    .replace('&laquo;', '«')
+                                    .replace('&raquo;', '»')
+                                    .replace('Previous', t('Prev', 'Sebelumnya'))
+                                    .replace('Next', t('Next', 'Berikutnya'));
+
+                                if (!link.url) {
+                                    return (
+                                        <span
+                                            key={idx}
+                                            className={`rounded-xl px-4 py-2 text-sm font-medium opacity-40 ${dk ? 'bg-white/5 text-white/50' : 'bg-gray-100 text-gray-400'}`}
+                                        >
+                                            {label}
+                                        </span>
+                                    );
+                                }
+
+                                return (
+                                    <Link
+                                        key={idx}
+                                        href={link.url}
+                                        preserveScroll
+                                        className={`rounded-xl px-4 py-2 text-sm font-semibold transition-all ${
+                                            link.active
+                                                ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-500/25'
+                                                : dk
+                                                    ? 'bg-white/5 text-white/70 hover:bg-white/10 hover:text-white border border-white/5'
+                                                    : 'bg-white text-gray-700 hover:bg-gray-100 border border-gray-200'
+                                        }`}
+                                    >
+                                        {label}
+                                    </Link>
+                                );
+                            })}
+                        </nav>
                     )}
                 </div>
             </section>

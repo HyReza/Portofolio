@@ -35,7 +35,9 @@ interface Project {
     demo_url: string | null;
     repo_url: string | null;
     is_featured: boolean;
+    status?: string;
     published_at: string | null;
+    updated_at?: string | null;
     seo_meta?: SeoMeta | null;
 }
 
@@ -65,8 +67,12 @@ const reveal = {
 export default function ProjectShow({ project, related = [] }: Props) {
     const { lang, theme: appTheme, t } = useApp();
     const { unlock } = useAchievements();
-    const { props } = usePage<{ siteProfile?: Record<string, { value_id: string | null; value_en: string | null }> }>();
+    const { props } = usePage<{
+        siteProfile?: Record<string, { value_id: string | null; value_en: string | null }>;
+        seoBaseUrl?: string;
+    }>();
     const sp = props.siteProfile || {};
+    const baseUrl = (props.seoBaseUrl || (typeof window !== 'undefined' ? window.location.origin : '')).replace(/\/+$/, '');
     const authorName = (lang === 'id' ? (sp['name']?.value_id || sp['name']?.value_en) : (sp['name']?.value_en || sp['name']?.value_id)) || 'Reza Edi Saputra';
     const dk = appTheme === 'dark';
 
@@ -88,14 +94,18 @@ export default function ProjectShow({ project, related = [] }: Props) {
     const solution = lang === 'id' ? (project.solution_id || project.solution_en) : (project.solution_en || project.solution_id);
     const content = lang === 'id' ? (project.content_id || project.content_en) : (project.content_en || project.content_id);
 
+    const canonicalProjectUrl = `${baseUrl}/projects/${project.slug}`;
     const schemaMarkup = project.seo_meta?.schema_markup || {
-        '@context': 'https://schema.org',
-        '@type': 'SoftwareApplication',
+        '@type': 'SoftwareSourceCode',
         name: title,
         description: excerpt || '',
-        image: project.thumbnail ? `${window.location.origin}/storage/${project.thumbnail}` : undefined,
-        url: project.demo_url || (typeof window !== 'undefined' ? window.location.href : ''),
-        author: { '@type': 'Person', name: authorName }
+        image: project.thumbnail ? `${baseUrl}/storage/${project.thumbnail}` : undefined,
+        url: canonicalProjectUrl,
+        codeRepository: project.repo_url || undefined,
+        programmingLanguage: project.tech_stack || undefined,
+        datePublished: project.published_at || undefined,
+        dateModified: project.updated_at || project.published_at || undefined,
+        author: { '@type': 'Person', name: authorName, url: `${baseUrl}/about` },
     };
 
     /* ── Reading progress bar ── */
@@ -169,9 +179,18 @@ export default function ProjectShow({ project, related = [] }: Props) {
         <PublicLayout>
             <SeoHead 
                 title={title} 
-                description={excerpt || ''} 
+                description={excerpt || content || ''} 
+                keywords={(project.tech_stack || []).join(', ')}
+                url={canonicalProjectUrl}
                 image={project.thumbnail ? `/storage/${project.thumbnail}` : null}
+                imageAlt={title}
+                noIndex={project.status ? project.status !== 'published' : false}
                 seoMeta={project.seo_meta}
+                breadcrumbs={[
+                    { name: t('Home', 'Beranda'), path: '/' },
+                    { name: t('Projects', 'Proyek'), path: '/projects' },
+                    { name: title, path: `/projects/${project.slug}` },
+                ]}
                 schemaMarkup={schemaMarkup}
             />
 

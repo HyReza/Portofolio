@@ -30,7 +30,9 @@ interface Blog {
     thumbnail: string | null;
     reading_time: number | null;
     view_count: number;
+    status?: string;
     published_at: string | null;
+    updated_at?: string | null;
     tags: BlogTag[];
     seo_meta?: SeoMeta | null;
     comments_count?: number;
@@ -408,17 +410,40 @@ export default function BlogShow({ blog, related, isBookmarked: initialIsBookmar
         return () => window.removeEventListener('scroll', onScroll);
     }, [blog.slug]);
 
+    const baseUrl = ((props.seoBaseUrl as string) || (typeof window !== 'undefined' ? window.location.origin : '')).replace(/\/+$/, '');
+    const canonicalArticleUrl = `${baseUrl}/blog/${blog.slug}`;
+    const tagNames = (blog.tags || []).map((tg) => (lang === 'id' ? (tg.name_id || tg.name_en) : (tg.name_en || tg.name_id))).filter(Boolean);
+    const plainContent = (content || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+    const articleWordCount = plainContent ? plainContent.split(/\s+/).length : 0;
+
     const schemaMarkup = blog.seo_meta?.schema_markup || {
-        '@context': 'https://schema.org',
-        '@type': 'Article',
+        '@type': 'BlogPosting',
+        mainEntityOfPage: {
+            '@type': 'WebPage',
+            '@id': canonicalArticleUrl,
+        },
         headline: title,
-        description: excerpt || '',
-        image: blog.thumbnail ? `${window.location.origin}/storage/${blog.thumbnail}` : undefined,
+        description: excerpt || plainContent.slice(0, 160),
+        image: blog.thumbnail ? [`${baseUrl}/storage/${blog.thumbnail}`] : undefined,
+        url: canonicalArticleUrl,
+        inLanguage: lang === 'id' ? 'id-ID' : 'en-US',
         datePublished: blog.published_at || undefined,
+        dateModified: blog.updated_at || blog.published_at || undefined,
+        timeRequired: `PT${blog.reading_time || 1}M`,
+        wordCount: articleWordCount || undefined,
+        keywords: tagNames.length > 0 ? tagNames.join(', ') : undefined,
+        articleSection: tagNames[0] || 'Technology',
         author: {
             '@type': 'Person',
-            name: authorName
-        }
+            name: authorName,
+            url: `${baseUrl}/about`,
+        },
+        publisher: {
+            '@type': 'Person',
+            name: authorName,
+            url: `${baseUrl}/`,
+            image: `${baseUrl}/assets/img/logo.png`,
+        },
     };
 
     /* ── Code Copy Button ── */
@@ -459,9 +484,26 @@ export default function BlogShow({ blog, related, isBookmarked: initialIsBookmar
         <PublicLayout>
             <SeoHead 
                 title={title} 
-                description={excerpt || ''} 
+                description={excerpt || plainContent}
+                keywords={tagNames.join(', ')}
+                type="article"
+                url={canonicalArticleUrl}
                 image={blog.thumbnail ? `/storage/${blog.thumbnail}` : null}
+                imageAlt={title}
+                noIndex={blog.status ? blog.status !== 'published' : false}
                 seoMeta={blog.seo_meta}
+                article={{
+                    publishedTime: blog.published_at,
+                    modifiedTime: blog.updated_at || blog.published_at,
+                    author: authorName,
+                    section: tagNames[0] || 'Technology',
+                    tags: tagNames,
+                }}
+                breadcrumbs={[
+                    { name: t('Home', 'Beranda'), path: '/' },
+                    { name: 'Blog', path: '/blog' },
+                    { name: title, path: `/blog/${blog.slug}` },
+                ]}
                 schemaMarkup={schemaMarkup}
             />
 

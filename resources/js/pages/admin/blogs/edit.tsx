@@ -8,6 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Checkbox } from '@/components/ui/checkbox';
 import { TiptapEditor } from '@/components/TiptapEditor';
 import { AutoTranslateButton } from '@/components/AutoTranslateButton';
+import { SeoMetaCard } from '@/components/admin/SeoMetaCard';
 import { useState, useEffect } from 'react';
 import { toast } from 'sonner';
 
@@ -18,6 +19,12 @@ interface Blog {
     excerpt_id: string | null; excerpt_en: string | null;
     thumbnail: string | null; status: string; published_at: string | null;
     tags: Tag[];
+    seo_meta?: {
+        meta_title_id?: string | null;
+        meta_title_en?: string | null;
+        meta_description_id?: string | null;
+        meta_description_en?: string | null;
+    } | null;
 }
 
 export default function EditBlog({ blog, tags }: { blog: Blog; tags: Tag[] }) {
@@ -35,6 +42,10 @@ export default function EditBlog({ blog, tags }: { blog: Blog; tags: Tag[] }) {
         thumbnail: null as File | null,
         status: blog.status, published_at: blog.published_at ?? '',
         tag_ids: blog.tags.map((t) => t.id),
+        meta_title_id: blog.seo_meta?.meta_title_id ?? '',
+        meta_title_en: blog.seo_meta?.meta_title_en ?? '',
+        meta_description_id: blog.seo_meta?.meta_description_id ?? '',
+        meta_description_en: blog.seo_meta?.meta_description_en ?? '',
     });
 
     const handleSubmit = (e: React.FormEvent) => {
@@ -217,6 +228,21 @@ export default function EditBlog({ blog, tags }: { blog: Blog; tags: Tag[] }) {
                             </div>
                         </CardContent>
                     </Card>
+                    <SeoMetaCard
+                        pathPrefix="/blog"
+                        slug={data.slug}
+                        fallbackTitleId={data.title_id}
+                        fallbackTitleEn={data.title_en}
+                        fallbackExcerptId={data.excerpt_id}
+                        fallbackExcerptEn={data.excerpt_en}
+                        fallbackContentId={data.content_id}
+                        fallbackContentEn={data.content_en}
+                        metaTitleId={data.meta_title_id}
+                        metaTitleEn={data.meta_title_en}
+                        metaDescriptionId={data.meta_description_id}
+                        metaDescriptionEn={data.meta_description_en}
+                        onChange={(field, value) => setData(field, value)}
+                    />
                     <div className="flex justify-end gap-4">
                         <Button type="button" variant="outline" onClick={() => window.history.back()}>Cancel</Button>
                         <Button type="submit" disabled={processing}>{processing ? 'Saving...' : 'Save Changes'}</Button>

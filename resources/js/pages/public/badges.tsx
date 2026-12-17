@@ -103,7 +103,22 @@ export default function Badges() {
 
     return (
         <PublicLayout>
-            <SeoHead title={t('Badges', 'Badge')} description={t('My achievement badges collection', 'Koleksi badge pencapaian saya')} />
+            <SeoHead
+                title={t('Achievement Badges', 'Koleksi Badge & Pencapaian')}
+                description={t(
+                    'Interactive achievement badges and exploration milestones unlocked across the portfolio.',
+                    'Kumpulan badge interaktif dan pencapaian eksplorasi di website portofolio.'
+                )}
+                keywords={t('badges, achievements, milestones', 'badge, pencapaian, koleksi')}
+                breadcrumbs={[
+                    { name: t('Home', 'Beranda'), path: '/' },
+                    { name: t('Badges', 'Badge'), path: '/badges' },
+                ]}
+                schemaMarkup={{
+                    '@type': 'WebPage',
+                    name: t('Achievement Badges', 'Koleksi Badge & Pencapaian'),
+                }}
+            />
 
             <div className="space-y-6">
                 {/* Header */}

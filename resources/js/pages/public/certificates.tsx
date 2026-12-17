@@ -1,4 +1,4 @@
-import { Head } from '@inertiajs/react';
+import { SeoHead } from '@/components/SeoHead';
 import { useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowUpRight, Award, Search, Calendar, Filter, ExternalLink, X, ZoomIn } from 'lucide-react';
@@ -144,10 +144,23 @@ export default function Certificates({ certificates, allCategories, allCredentia
 
     return (
         <PublicLayout>
-            <Head title={`${t('Certificates & Credentials', 'Sertifikat & Kredensial')} | Portfolio`}>
-                <meta name="description" content={t('Explore my professional certifications, credentials, and achievements.', 'Jelajahi sertifikasi profesional, kredensial, dan pencapaian saya.')} />
-                <meta name="keywords" content="certificates, credentials, portfolio, certifications, achievements, skills" />
-            </Head>
+            <SeoHead
+                title={t('Certificates & Credentials', 'Sertifikat & Kredensial')}
+                description={t(
+                    'Explore professional certifications, licenses, and technology credentials.',
+                    'Jelajahi sertifikasi profesional, lisensi, dan kredensial teknologi.'
+                )}
+                keywords={t('certificates, credentials, certifications, achievements, skills', 'sertifikat, kredensial, sertifikasi IT, lisensi, keahlian')}
+                breadcrumbs={[
+                    { name: t('Home', 'Beranda'), path: '/' },
+                    { name: t('Certificates', 'Sertifikat'), path: '/certificates' },
+                ]}
+                schemaMarkup={{
+                    '@type': 'CollectionPage',
+                    name: t('Certificates & Credentials', 'Sertifikat & Kredensial'),
+                    description: t('Professional certifications and credentials.', 'Sertifikasi profesional dan kredensial.'),
+                }}
+            />
 
             <section className="py-24 sm:py-32">
                 <div className="mx-auto max-w-7xl px-5 sm:px-8">
@@ -157,7 +170,7 @@ export default function Certificates({ certificates, allCategories, allCredentia
                             {t('Credentials', 'Kredensial')}
                         </p>
                     </FadeUp>
-                    <TextReveal className="mt-3 text-4xl font-black sm:text-5xl">
+                    <TextReveal as="h1" className="mt-3 text-4xl font-black sm:text-5xl">
                         {t('Certificates', 'Sertifikat')}
                     </TextReveal>
                     <FadeUp delay={0.4}>

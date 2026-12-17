@@ -1,4 +1,4 @@
-import { Head } from '@inertiajs/react';
+import { SeoHead } from '@/components/SeoHead';
 import { motion } from 'framer-motion';
 import { Github, Linkedin, Mail, ArrowUpRight, MapPin } from 'lucide-react';
 import { useApp } from '@/hooks/useApp';
@@ -22,13 +22,28 @@ export default function Contact({ profiles }: { profiles: Record<string, Profile
 
     return (
         <PublicLayout>
-            <Head title={t('Contact', 'Kontak')} />
+            <SeoHead
+                title={t('Contact', 'Kontak')}
+                description={t(
+                    'Get in touch for digital project inquiries, freelance work, AI collaboration, and full-stack web development.',
+                    'Hubungi untuk konsultasi proyek digital, freelance, kolaborasi AI, dan pengembangan web full-stack.'
+                )}
+                keywords={t('contact, hire, freelance, collaboration', 'kontak, hubungi, freelance, kolaborasi')}
+                breadcrumbs={[
+                    { name: t('Home', 'Beranda'), path: '/' },
+                    { name: t('Contact', 'Kontak'), path: '/contact' },
+                ]}
+                schemaMarkup={{
+                    '@type': 'ContactPage',
+                    name: t('Contact', 'Kontak'),
+                }}
+            />
             <section className="py-24 sm:py-32">
                 <div className="mx-auto max-w-6xl px-5 sm:px-8">
                     <div className="grid gap-16 lg:grid-cols-5">
                         <div className="lg:col-span-2">
                             <FadeUp><p className={`text-xs font-bold uppercase tracking-[0.25em] ${dk ? 'text-indigo-400/50' : 'text-indigo-500'}`}>{t('Contact', 'Kontak')}</p></FadeUp>
-                            <TextReveal className="mt-3 text-4xl font-black sm:text-5xl" delay={0.2}>{t("Let's talk.", 'Mari bicara.')}</TextReveal>
+                            <TextReveal as="h1" className="mt-3 text-4xl font-black sm:text-5xl" delay={0.2}>{t("Let's talk.", 'Mari bicara.')}</TextReveal>
                             <FadeUp delay={0.5}><p className={`mt-6 text-lg leading-relaxed ${dk ? 'text-white/40' : 'text-gray-500'}`}>{t("Got a project idea? I'd love to hear from you.", 'Punya ide proyek? Saya senang mendengar dari Anda.')}</p></FadeUp>
                             {socials.length > 0 && (
                                 <div className="mt-8 space-y-3">

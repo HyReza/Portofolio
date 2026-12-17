@@ -87,13 +87,23 @@ export default function Projects({ projects, allTypes, allCategories }: { projec
     return (
         <PublicLayout>
             <SeoHead 
-                title={t('Projects', 'Proyek')} 
-                description={t('My portfolio of software engineering projects, applications, and experiments.', 'Portofolio proyek software engineering, aplikasi, dan eksperimen saya.')}
+                title={t('Project Portfolio', 'Portofolio Proyek')} 
+                description={t('Explore the gallery of digital projects, AI implementations, intelligent systems, and full-stack web applications.', 'Jelajahi galeri proyek digital, implementasi AI, sistem cerdas, dan aplikasi web full-stack.')}
+                keywords={allTechs.filter((tech) => tech !== 'All').slice(0, 15).join(', ')}
+                breadcrumbs={[
+                    { name: t('Home', 'Beranda'), path: '/' },
+                    { name: t('Projects', 'Proyek'), path: '/projects' },
+                ]}
+                schemaMarkup={{
+                    '@type': 'CollectionPage',
+                    name: t('Project Portfolio', 'Portofolio Proyek'),
+                    description: t('Portfolio of software engineering and AI projects.', 'Portofolio proyek software engineering dan AI.'),
+                }}
             />
             <section className="py-24 sm:py-32">
                 <div className="mx-auto max-w-7xl px-5 sm:px-8">
                     <FadeUp><p className={`text-xs font-bold uppercase tracking-[0.25em] ${dk ? 'text-indigo-400/50' : 'text-indigo-500'}`}>Portfolio</p></FadeUp>
-                    <TextReveal className="mt-3 text-4xl font-black sm:text-5xl">{t('All Projects', 'Semua Proyek')}</TextReveal>
+                    <TextReveal as="h1" className="mt-3 text-4xl font-black sm:text-5xl">{t('All Projects', 'Semua Proyek')}</TextReveal>
 
                     {/* Search & Filter Section */}
                     {projects.length > 0 && (

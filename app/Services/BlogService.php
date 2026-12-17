@@ -51,7 +51,9 @@ class BlogService
             $blog->tags()->sync($dto->tag_ids);
         }
 
-        return $blog->load('tags');
+        $this->syncSeoMeta($blog, $dto->seoMetaArray());
+
+        return $blog->load(['tags', 'seoMeta']);
     }
 
     public function update(Blog $blog, BlogDTO $dto): Blog
@@ -62,7 +64,22 @@ class BlogService
             $blog->tags()->sync($dto->tag_ids);
         }
 
-        return $blog->fresh('tags');
+        $this->syncSeoMeta($blog, $dto->seoMetaArray());
+
+        return $blog->fresh(['tags', 'seoMeta']);
+    }
+
+    /**
+     * @param  array<string, ?string>  $seoData
+     */
+    private function syncSeoMeta(Blog $blog, array $seoData): void
+    {
+        $hasCustomSeo = count(array_filter($seoData, fn ($v) => $v !== null && $v !== '')) > 0;
+        if ($hasCustomSeo) {
+            $blog->seoMeta()->updateOrCreate([], $seoData);
+        } elseif ($blog->seoMeta) {
+            $blog->seoMeta->update($seoData);
+        }
     }
 
     public function delete(Blog $blog): void

@@ -33,8 +33,18 @@ self.addEventListener('activate', (event) => {
 
 // Fetch event: Network-first falling back to cache
 self.addEventListener('fetch', (event) => {
-  // Only handle GET requests and local origin calls (skip Google logins, APIs, etc.)
-  if (event.request.method !== 'GET' || !event.request.url.startsWith(self.location.origin)) {
+  // Only handle GET requests and local origin calls (skip Google logins, APIs, SEO endpoints, etc.)
+  const url = new URL(event.request.url);
+  if (
+    event.request.method !== 'GET' ||
+    !event.request.url.startsWith(self.location.origin) ||
+    url.pathname.startsWith('/api/') ||
+    url.pathname.startsWith('/admin') ||
+    url.pathname === '/sitemap.xml' ||
+    url.pathname === '/robots.txt' ||
+    url.pathname === '/feed.xml' ||
+    url.pathname === '/rss.xml'
+  ) {
     return;
   }
 

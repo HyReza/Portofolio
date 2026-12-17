@@ -47,6 +47,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
     const t = useCallback((en: string, id: string) => lang === 'id' ? id : en, [lang]);
 
     useEffect(() => {
+        document.documentElement.lang = lang;
+    }, [lang]);
+
+    useEffect(() => {
         if (theme === 'dark') {
             document.documentElement.classList.add('dark');
             document.documentElement.classList.remove('light');

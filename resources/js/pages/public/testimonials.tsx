@@ -1,4 +1,4 @@
-import { Head } from '@inertiajs/react';
+import { SeoHead } from '@/components/SeoHead';
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { PublicLayout } from '@/layouts/PublicLayout';
@@ -65,9 +65,22 @@ export default function Testimonials({ testimonials }: { testimonials: Testimoni
 
     return (
         <PublicLayout>
-            <Head title={`${t('Testimonials', 'Testimoni')} | Portfolio`}>
-                <meta name="description" content={t('Client feedback and recommendations.', 'Umpan balik dan rekomendasi klien.')} />
-            </Head>
+            <SeoHead
+                title={t('Testimonials & Recommendations', 'Testimoni & Rekomendasi')}
+                description={t(
+                    'Client testimonials, reviews, and colleague recommendations in software engineering and AI projects.',
+                    'Testimoni, ulasan klien, dan rekomendasi rekan kerja dalam proyek software engineering dan AI.'
+                )}
+                keywords={t('testimonials, client reviews, recommendations', 'testimoni, ulasan klien, rekomendasi')}
+                breadcrumbs={[
+                    { name: t('Home', 'Beranda'), path: '/' },
+                    { name: t('Testimonials', 'Testimoni'), path: '/testimonials' },
+                ]}
+                schemaMarkup={{
+                    '@type': 'CollectionPage',
+                    name: t('Testimonials & Recommendations', 'Testimoni & Rekomendasi'),
+                }}
+            />
 
             <div className="space-y-10 pb-20">
                 {/* ── HEADER ── */}

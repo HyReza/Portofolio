@@ -3,158 +3,7 @@
 
 <head>
     @php
-        $locale = app()->getLocale();
-        
-        $val = function($data, $key, $default = '') {
-            if (empty($data)) return $default;
-            if (is_array($data)) {
-                return $data[$key] ?? $default;
-            }
-            if (is_object($data)) {
-                return $data->$key ?? $default;
-            }
-            return $default;
-        };
-        
-        $localizedVal = function($data, $keyId, $keyEn, $default = '') use ($locale, $val) {
-            if ($locale === 'id') {
-                return $val($data, $keyId) ?: $val($data, $keyEn) ?: $default;
-            } else {
-                return $val($data, $keyEn) ?: $val($data, $keyId) ?: $default;
-            }
-        };
-
-        try {
-            $profile = \App\Models\Profile::ordered()->get()->keyBy('key');
-        } catch (\Exception $e) {
-            $profile = collect();
-        }
-
-        $pv = function ($key) use ($profile, $locale) {
-            if (!isset($profile[$key]))
-                return '';
-            $p = $profile[$key];
-            return $locale === 'id'
-                ? ($p->value_id ?: $p->value_en ?: '')
-                : ($p->value_en ?: $p->value_id ?: '');
-        };
-
-        $profileName = $pv('name') ?: 'Reza Edi Saputra';
-        $defaultTitle = $pv('meta_site_title') ?: ($profileName . ' - AI Engineer & Full-Stack Developer');
-        $rawDesc = $pv('meta_site_description') ?: 'Portfolio profesional Reza Edi Saputra, lulusan S1 Informatika UMPP dengan 3+ tahun pengalaman sebagai Software Engineer.';
-
-        $defaultDescription = $rawDesc;
-        if (strpos($rawDesc, 'BAHASA INDONESIA:') !== false) {
-            $parts = explode('BAHASA INDONESIA:', $rawDesc);
-            $cleanDesc = trim($parts[1]);
-            if (strpos($cleanDesc, 'ENGLISH:') !== false) {
-                $subparts = explode('ENGLISH:', $cleanDesc);
-                $cleanDesc = trim($subparts[0]);
-            }
-            if (strpos($cleanDesc, 'EN:') !== false) {
-                $subparts = explode('EN:', $cleanDesc);
-                $cleanDesc = trim($subparts[0]);
-            }
-            $defaultDescription = $cleanDesc ?: $rawDesc;
-        }
-
-        $metaKeywords = $pv('meta_keywords') ?: 'software engineer, AI engineer, full stack developer, reza edi saputra, reza, rez, edi saputra, reza edi, reza edi saputra software engineer, reza edi saputra AI engineer, reza edi saputra full stack developer, reza edi saputra 2024, reza edi saputra 2025, ';
-        $metaAuthor = $pv('meta_author') ?: $profileName;
-        $siteName = $pv('meta_site_title') ?: ($profileName . ' Portfolio');
-
-        $profilePhoto = $pv('about_page_photo') ?: $pv('profile_photo') ?: '/assets/img/profil.jpeg';
-        $ogImageUrl = filter_var($profilePhoto, FILTER_VALIDATE_URL) ? $profilePhoto : url($profilePhoto);
-        $websiteUrl = $pv('website_url') ?: request()->url();
-
-        // ─── DYNAMIC SEO PAGE SWITCHER ───
-        $component = $page['component'] ?? '';
-        $props = $page['props'] ?? [];
-
-        $metaTitle = $defaultTitle;
-        $metaDescription = $defaultDescription;
-
-        if ($component === 'public/blog-show' && isset($props['blog'])) {
-            $blog = $props['blog'];
-            $seoMeta = $val($blog, 'seo_meta');
-            $customTitle = $localizedVal($seoMeta, 'meta_title_id', 'meta_title_en');
-            $customDesc = $localizedVal($seoMeta, 'meta_description_id', 'meta_description_en');
-            $customImage = $val($seoMeta, 'og_image');
-            
-            $blogTitle = $localizedVal($blog, 'title_id', 'title_en');
-            $blogExcerpt = $localizedVal($blog, 'excerpt_id', 'excerpt_en') ?: strip_tags($localizedVal($blog, 'content_id', 'content_en'));
-            $blogExcerpt = \Illuminate\Support\Str::limit($blogExcerpt, 160);
-            
-            $metaTitle = $customTitle ?: ($blogTitle . ' - ' . $profileName);
-            $metaDescription = $customDesc ?: ($blogExcerpt ?: $defaultDescription);
-            
-            $thumbnail = $customImage ?: $val($blog, 'thumbnail');
-            if ($thumbnail) {
-                $ogImageUrl = filter_var($thumbnail, FILTER_VALIDATE_URL) ? $thumbnail : url('storage/' . $thumbnail);
-            }
-        } 
-        elseif ($component === 'public/project-show' && isset($props['project'])) {
-            $project = $props['project'];
-            $seoMeta = $val($project, 'seo_meta');
-            $customTitle = $localizedVal($seoMeta, 'meta_title_id', 'meta_title_en');
-            $customDesc = $localizedVal($seoMeta, 'meta_description_id', 'meta_description_en');
-            $customImage = $val($seoMeta, 'og_image');
-            
-            $projectTitle = $localizedVal($project, 'title_id', 'title_en');
-            $projectExcerpt = $localizedVal($project, 'excerpt_id', 'excerpt_en') ?: strip_tags($localizedVal($project, 'content_id', 'content_en'));
-            $projectExcerpt = \Illuminate\Support\Str::limit($projectExcerpt, 160);
-            
-            $metaTitle = $customTitle ?: ($projectTitle . ' - ' . $profileName);
-            $metaDescription = $customDesc ?: ($projectExcerpt ?: $defaultDescription);
-            
-            $thumbnail = $customImage ?: $val($project, 'thumbnail');
-            if ($thumbnail) {
-                $ogImageUrl = filter_var($thumbnail, FILTER_VALIDATE_URL) ? $thumbnail : url('storage/' . $thumbnail);
-            }
-        } 
-        elseif ($component === 'public/certificates' && isset($props['certificates'])) {
-            $certs = $props['certificates'];
-            $metaTitle = ($locale === 'id' ? 'Sertifikasi & Kredensial' : 'Certifications & Credentials') . ' - ' . $profileName;
-            
-            $certList = [];
-            $count = 0;
-            foreach ($certs as $cert) {
-                $cTitle = $localizedVal($cert, 'title', 'title_en');
-                if ($cTitle) {
-                    $certList[] = $cTitle;
-                    if (++$count >= 3) break;
-                }
-            }
-            if (!empty($certList)) {
-                $metaDescription = ($locale === 'id' 
-                    ? 'Daftar sertifikasi profesional ' . $profileName . ' termasuk ' . implode(', ', $certList) . ' dan kredensial IT lainnya.'
-                    : 'List of professional certifications for ' . $profileName . ' including ' . implode(', ', $certList) . ' and other IT credentials.');
-            }
-        }
-        elseif ($component === 'public/about') {
-            $metaTitle = ($locale === 'id' ? 'Tentang ' : 'About ') . $profileName . ' - AI Engineer & Full-Stack Developer';
-            $aboutBio = $pv('about_page_subtitle') ?: $pv('about_page_bio');
-            if ($aboutBio) {
-                $metaDescription = \Illuminate\Support\Str::limit(strip_tags($aboutBio), 160);
-            }
-        }
-        elseif ($component === 'public/blog') {
-            $metaTitle = ($locale === 'id' ? 'Artikel & Blog' : 'Articles & Blog') . ' - ' . $profileName;
-            $metaDescription = $locale === 'id' 
-                ? 'Kumpulan artikel, tutorial, dan blog seputar Kecerdasan Buatan (AI), Web Development, dan Rekayasa Perangkat Lunak oleh ' . $profileName
-                : 'A collection of articles, tutorials, and blogs about Artificial Intelligence (AI), Web Development, and Software Engineering by ' . $profileName;
-        }
-        elseif ($component === 'public/projects') {
-            $metaTitle = ($locale === 'id' ? 'Portofolio Proyek' : 'Project Portfolio') . ' - ' . $profileName;
-            $metaDescription = $locale === 'id'
-                ? 'Jelajahi galeri proyek digital, implementasi model AI, sistem cerdas, dan solusi web full-stack yang dikembangkan oleh ' . $profileName
-                : 'Explore the digital projects gallery, AI model implementations, intelligent systems, and full-stack web solutions developed by ' . $profileName;
-        }
-        elseif ($component === 'public/contact') {
-            $metaTitle = ($locale === 'id' ? 'Hubungi ' : 'Contact ') . $profileName;
-            $metaDescription = $locale === 'id'
-                ? 'Hubungi ' . $profileName . ' untuk konsultasi proyek digital, freelance, kolaborasi AI, dan full-stack software development.'
-                : 'Get in touch with ' . $profileName . ' for digital project consultations, freelance work, AI collaborations, and full-stack software development.';
-        }
+        $seo = app(\App\Services\SeoService::class)->forPage($page ?? [], request());
     @endphp
     <!-- Google Tag Manager -->
     <script>(function (w, d, s, l, i) {
@@ -209,6 +58,8 @@
     <link rel="icon" href="/assets/img/logo.png" type="image/png">
     <link rel="apple-touch-icon" href="/assets/img/logo.png">
     <link rel="manifest" href="/manifest.json">
+    <link rel="alternate" type="application/rss+xml" title="{{ $seo['site_name'] }} RSS Feed" href="{{ $seo['feed_url'] }}">
+    <link rel="sitemap" type="application/xml" title="Sitemap" href="{{ $seo['base_url'] }}/sitemap.xml">
     <meta name="theme-color" content="#6366f1">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -222,27 +73,59 @@
     @viteReactRefresh
     @vite(['resources/css/app.css', 'resources/js/app.tsx', "resources/js/pages/{$page['component']}.tsx"])
     <x-inertia::head>
-        <title inertia>{{ $metaTitle }}</title>
-        <meta name="description" content="{{ $metaDescription }}" />
-        <meta name="keywords" content="{{ $metaKeywords }}" />
-        <meta name="author" content="{{ $metaAuthor }}" />
-        <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
-        <link rel="canonical" href="{{ $websiteUrl }}" />
+        <title data-inertia="">{{ $seo['title'] }}</title>
+        <meta data-inertia="description" name="description" content="{{ $seo['description'] }}" />
+        <meta data-inertia="keywords" name="keywords" content="{{ $seo['keywords'] }}" />
+        <meta data-inertia="author" name="author" content="{{ $seo['author'] }}" />
+        <meta data-inertia="robots" name="robots" content="{{ $seo['robots'] }}" />
+        <link data-inertia="canonical" rel="canonical" href="{{ $seo['canonical'] }}" />
+        @if(!empty($seo['prev_url']))
+            <link data-inertia="prev" rel="prev" href="{{ $seo['prev_url'] }}" />
+        @endif
+        @if(!empty($seo['next_url']))
+            <link data-inertia="next" rel="next" href="{{ $seo['next_url'] }}" />
+        @endif
 
         <!-- Open Graph / Facebook -->
-        <meta property="og:type" content="website" />
-        <meta property="og:url" content="{{ $websiteUrl }}" />
-        <meta property="og:title" content="{{ $metaTitle }}" />
-        <meta property="og:description" content="{{ $metaDescription }}" />
-        <meta property="og:image" content="{{ $ogImageUrl }}" />
-        <meta property="og:site_name" content="{{ $siteName }}" />
+        <meta data-inertia="og:type" property="og:type" content="{{ $seo['og']['type'] }}" />
+        <meta data-inertia="og:url" property="og:url" content="{{ $seo['og']['url'] }}" />
+        <meta data-inertia="og:title" property="og:title" content="{{ $seo['og']['title'] }}" />
+        <meta data-inertia="og:description" property="og:description" content="{{ $seo['og']['description'] }}" />
+        <meta data-inertia="og:image" property="og:image" content="{{ $seo['og']['image'] }}" />
+        <meta data-inertia="og:image:alt" property="og:image:alt" content="{{ $seo['og']['image_alt'] }}" />
+        <meta data-inertia="og:site_name" property="og:site_name" content="{{ $seo['og']['site_name'] }}" />
+        <meta data-inertia="og:locale" property="og:locale" content="{{ $seo['og']['locale'] }}" />
+        <meta data-inertia="og:locale:alternate" property="og:locale:alternate" content="{{ $seo['og']['locale_alternate'] }}" />
 
-        <!-- Twitter -->
-        <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:url" content="{{ $websiteUrl }}" />
-        <meta name="twitter:title" content="{{ $metaTitle }}" />
-        <meta name="twitter:description" content="{{ $metaDescription }}" />
-        <meta name="twitter:image" content="{{ $ogImageUrl }}" />
+        @if(!empty($seo['article']))
+            @if(!empty($seo['article']['published_time']))
+                <meta data-inertia="article:published_time" property="article:published_time" content="{{ $seo['article']['published_time'] }}" />
+            @endif
+            @if(!empty($seo['article']['modified_time']))
+                <meta data-inertia="article:modified_time" property="article:modified_time" content="{{ $seo['article']['modified_time'] }}" />
+            @endif
+            @if(!empty($seo['article']['author']))
+                <meta data-inertia="article:author" property="article:author" content="{{ $seo['article']['author'] }}" />
+            @endif
+            @if(!empty($seo['article']['section']))
+                <meta data-inertia="article:section" property="article:section" content="{{ $seo['article']['section'] }}" />
+            @endif
+            @foreach(($seo['article']['tags'] ?? []) as $tagIdx => $tagName)
+                <meta data-inertia="article:tag-{{ $tagIdx }}" property="article:tag" content="{{ $tagName }}" />
+            @endforeach
+        @endif
+
+        <!-- Twitter / X -->
+        <meta data-inertia="twitter:card" name="twitter:card" content="{{ $seo['twitter']['card'] }}" />
+        <meta data-inertia="twitter:url" name="twitter:url" content="{{ $seo['twitter']['url'] }}" />
+        <meta data-inertia="twitter:title" name="twitter:title" content="{{ $seo['twitter']['title'] }}" />
+        <meta data-inertia="twitter:description" name="twitter:description" content="{{ $seo['twitter']['description'] }}" />
+        <meta data-inertia="twitter:image" name="twitter:image" content="{{ $seo['twitter']['image'] }}" />
+
+        <!-- Structured Data (JSON-LD) -->
+        @if(!empty($seo['json_ld']))
+            <script data-inertia="json-ld" type="application/ld+json">{!! json_encode($seo['json_ld'], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+        @endif
     </x-inertia::head>
 </head>
 

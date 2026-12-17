@@ -126,37 +126,51 @@ export default function Home({ profiles, skillCategories, softSkills, projects, 
             {!onboardingDone && <OnboardingScreen name={pv('name') || 'Reza Edi Saputra'} onComplete={() => setOnboardingDone(true)} />}
             <PublicLayout>
                 <SeoHead
-                    title={pv('meta_site_title') || pv('name') || 'Portfolio'}
+                    title={pv('meta_site_title') || `${pv('name') || 'Reza Edi Saputra'} - ${pv('title') || 'AI Engineer & Full-Stack Developer'}`}
                     description={pv('meta_site_description') || pv('bio') || t('Software Engineer Portfolio', 'Portofolio Software Engineer')}
                     keywords={pv('meta_keywords')}
                     author={pv('meta_author')}
-                    url={pv('meta_og_url')}
-                    type={pv('meta_og_type')}
-                    schemaMarkup={{
-                        '@context': 'https://schema.org',
-                        '@type': 'Person',
-                        name: pv('name') || 'Reza Edi Saputra',
-                        jobTitle: pv('title') || 'Software Engineer',
-                        description: pv('bio') || '',
-                        url: pv('meta_og_url') || (typeof window !== 'undefined' ? window.location.origin : ''),
-                        sameAs: [
-                            pv('github_url'),
-                            pv('linkedin_url'),
-                            pv('instagram_url'),
-                            pv('twitter_url'),
-                        ].filter(Boolean),
-                    }}
+                    type="website"
+                    appendBrand={false}
+                    schemaMarkup={[
+                        {
+                            '@type': 'WebSite',
+                            name: pv('meta_site_title') || pv('name') || 'Reza Edi Saputra',
+                            url: (pv('website_url') || (typeof window !== 'undefined' ? window.location.origin : '')).replace(/\/+$/, '') + '/',
+                            potentialAction: {
+                                '@type': 'SearchAction',
+                                target: `${(pv('website_url') || (typeof window !== 'undefined' ? window.location.origin : '')).replace(/\/+$/, '')}/blog?q={search_term_string}`,
+                                'query-input': 'required name=search_term_string',
+                            },
+                        },
+                        {
+                            '@type': 'Person',
+                            name: pv('name') || 'Reza Edi Saputra',
+                            jobTitle: pv('title') || 'AI Engineer & Full-Stack Developer',
+                            description: pv('bio') || '',
+                            url: (pv('website_url') || (typeof window !== 'undefined' ? window.location.origin : '')).replace(/\/+$/, '') + '/',
+                            sameAs: [
+                                pv('github_url'),
+                                pv('linkedin_url'),
+                                pv('instagram_url'),
+                                pv('twitter_url'),
+                            ].filter(Boolean),
+                        },
+                    ]}
                 />
 
                 {/* ═══ INTRODUCTION ═══ */}
                 <motion.section initial="hidden" animate="visible" className="space-y-3">
                     <motion.div variants={reveal} custom={0} className="flex items-center justify-between">
-                        <div className="text-2xl font-bold lg:text-3xl">
-                            <TypeWriter texts={pv('typewriter_texts') ? pv('typewriter_texts').split('\n').filter(Boolean) : [
-                                t(`Hi, I'm ${pv('name') || 'Reza Edi Saputra'}`, `Halo, saya ${pv('name') || 'Reza Edi Saputra'}`),
-                                t(`Hi, I'm a ${pv('title') || 'Software Engineer'}`, `Halo, saya ${pv('title') || 'Software Engineer'}`),
-                            ]} />
-                        </div>
+                        <h1 className="text-2xl font-bold lg:text-3xl">
+                            <span className="sr-only">{pv('name') || 'Reza Edi Saputra'} — {pv('title') || 'AI Engineer & Full-Stack Developer'}</span>
+                            <span aria-hidden="true">
+                                <TypeWriter texts={pv('typewriter_texts') ? pv('typewriter_texts').split('\n').filter(Boolean) : [
+                                    t(`Hi, I'm ${pv('name') || 'Reza Edi Saputra'}`, `Halo, saya ${pv('name') || 'Reza Edi Saputra'}`),
+                                    t(`Hi, I'm a ${pv('title') || 'Software Engineer'}`, `Halo, saya ${pv('title') || 'Software Engineer'}`),
+                                ]} />
+                            </span>
+                        </h1>
                     </motion.div>
                     <motion.ul variants={reveal} custom={1} className={`ml-5 flex list-disc flex-col gap-1 lg:flex-row lg:gap-8 ${dk ? 'text-neutral-400' : 'text-neutral-700'}`}>
                         {pv('hero_bullets') ? (

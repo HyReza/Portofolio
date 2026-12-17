@@ -51,6 +51,10 @@ class StoreBlogRequest extends FormRequest
             'published_at' => ['nullable', 'date'],
             'tag_ids' => ['nullable', 'array'],
             'tag_ids.*' => ['exists:blog_tags,id'],
+            'meta_title_id' => ['nullable', 'string', 'max:255'],
+            'meta_title_en' => ['nullable', 'string', 'max:255'],
+            'meta_description_id' => ['nullable', 'string', 'max:500'],
+            'meta_description_en' => ['nullable', 'string', 'max:500'],
         ];
     }
 }

@@ -18,6 +18,7 @@ use App\Models\ProjectType;
 use App\Models\SkillCategory;
 use App\Models\SoftSkill;
 use App\Models\Testimonial;
+use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -53,7 +54,11 @@ class PublicController extends Controller
 
     public function projectShow(Project $project): Response
     {
-        $project->load('seoMeta');
+        if ($project->status !== 'published' && ! auth()->user()?->isAdmin()) {
+            abort(404);
+        }
+
+        $project->load(['seoMeta', 'technologies', 'types', 'categories']);
 
         // Get related projects (same tech stack overlap)
         $related = Project::with('seoMeta')->published()
@@ -67,7 +72,7 @@ class PublicController extends Controller
         ]);
     }
 
-    public function blog(): Response
+    public function blog(Request $request): Response
     {
         $bookmarkedIds = [];
         $likedIds = [];
@@ -76,11 +81,24 @@ class PublicController extends Controller
             $likedIds = auth()->user()->likes()->pluck('blog_id')->toArray();
         }
 
+        $search = trim((string) $request->query('q', ''));
+
+        $blogsQuery = Blog::with(['tags', 'seoMeta'])
+            ->withCount(['comments', 'bookmarks', 'likes'])
+            ->latestPublished();
+
+        if ($search !== '') {
+            $blogsQuery->where(function ($q) use ($search) {
+                $q->where('title_id', 'like', "%{$search}%")
+                    ->orWhere('title_en', 'like', "%{$search}%")
+                    ->orWhere('excerpt_id', 'like', "%{$search}%")
+                    ->orWhere('excerpt_en', 'like', "%{$search}%");
+            });
+        }
+
         return Inertia::render('public/blog', [
-            'blogs' => Blog::with(['tags', 'seoMeta'])
-                ->withCount(['comments', 'bookmarks', 'likes'])
-                ->latestPublished()
-                ->paginate(12),
+            'blogs' => $blogsQuery->paginate(12)->withQueryString(),
+            'initialSearch' => $search,
             'bookmarkedIds' => $bookmarkedIds,
             'likedIds' => $likedIds,
         ]);
@@ -88,6 +106,10 @@ class PublicController extends Controller
 
     public function blogShow(Blog $blog): Response
     {
+        if ($blog->status !== 'published' && ! auth()->user()?->isAdmin()) {
+            abort(404);
+        }
+
         $blog->incrementViewCount();
         $blog->load(['tags', 'seoMeta']);
         $blog->loadCount(['comments', 'bookmarks', 'likes']);

@@ -11,9 +11,16 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\InstagramController;
 use App\Http\Controllers\LinkedinController;
 use App\Http\Controllers\PublicController;
+use App\Http\Controllers\SeoController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
+
+// ── Dynamic SEO Endpoints (Sitemap, Robots, RSS Feed) ──
+Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('seo.sitemap');
+Route::get('/robots.txt', [SeoController::class, 'robots'])->name('seo.robots');
+Route::get('/feed.xml', [SeoController::class, 'feed'])->name('seo.feed');
+Route::get('/rss.xml', [SeoController::class, 'feed'])->name('seo.rss');
 
 // ── Public Pages ──
 Route::get('/', HomeController::class)->name('home');

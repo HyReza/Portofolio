@@ -25,6 +25,10 @@ readonly class ProjectDTO
         public string $status = 'draft',
         public ?string $published_at = null,
         public bool $show_in_cv = true,
+        public ?string $meta_title_id = null,
+        public ?string $meta_title_en = null,
+        public ?string $meta_description_id = null,
+        public ?string $meta_description_en = null,
     ) {}
 
     public static function fromRequest(array $validated): self
@@ -39,6 +43,27 @@ readonly class ProjectDTO
 
     public function toArray(): array
     {
-        return array_filter(get_object_vars($this), fn ($v) => $v !== null);
+        $data = get_object_vars($this);
+        unset(
+            $data['meta_title_id'],
+            $data['meta_title_en'],
+            $data['meta_description_id'],
+            $data['meta_description_en'],
+        );
+
+        return array_filter($data, fn ($v) => $v !== null);
+    }
+
+    /**
+     * @return array<string, ?string>
+     */
+    public function seoMetaArray(): array
+    {
+        return [
+            'meta_title_id' => $this->meta_title_id ?: null,
+            'meta_title_en' => $this->meta_title_en ?: null,
+            'meta_description_id' => $this->meta_description_id ?: null,
+            'meta_description_en' => $this->meta_description_en ?: null,
+        ];
     }
 }

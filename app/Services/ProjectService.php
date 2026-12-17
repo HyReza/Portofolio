@@ -47,14 +47,31 @@ class ProjectService
 
     public function create(ProjectDTO $dto): Project
     {
-        return Project::create($dto->toArray());
+        $project = Project::create($dto->toArray());
+        $this->syncSeoMeta($project, $dto->seoMetaArray());
+
+        return $project;
     }
 
     public function update(Project $project, ProjectDTO $dto): Project
     {
         $project->update($dto->toArray());
+        $this->syncSeoMeta($project, $dto->seoMetaArray());
 
-        return $project->fresh();
+        return $project->fresh('seoMeta');
+    }
+
+    /**
+     * @param  array<string, ?string>  $seoData
+     */
+    private function syncSeoMeta(Project $project, array $seoData): void
+    {
+        $hasCustomSeo = count(array_filter($seoData, fn ($v) => $v !== null && $v !== '')) > 0;
+        if ($hasCustomSeo) {
+            $project->seoMeta()->updateOrCreate([], $seoData);
+        } elseif ($project->seoMeta) {
+            $project->seoMeta->update($seoData);
+        }
     }
 
     public function delete(Project $project): void

@@ -65,6 +65,10 @@ class StoreProjectRequest extends FormRequest
             'status' => ['required', 'in:draft,published'],
             'published_at' => ['nullable', 'date'],
             'show_in_cv' => ['boolean'],
+            'meta_title_id' => ['nullable', 'string', 'max:255'],
+            'meta_title_en' => ['nullable', 'string', 'max:255'],
+            'meta_description_id' => ['nullable', 'string', 'max:500'],
+            'meta_description_en' => ['nullable', 'string', 'max:500'],
         ];
     }
 }

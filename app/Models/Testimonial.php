@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\SeoService;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\MorphOne;
@@ -30,6 +31,12 @@ class Testimonial extends Model
         return [
             'sort_order' => 'integer',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        static::saved(fn () => SeoService::clearCache());
+        static::deleted(fn () => SeoService::clearCache());
     }
 
     public function seoMeta(): MorphOne

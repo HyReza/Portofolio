@@ -16,18 +16,45 @@ readonly class BlogDTO
         public string $status = 'draft',
         public ?string $published_at = null,
         public ?array $tag_ids = null,
+        public ?string $meta_title_id = null,
+        public ?string $meta_title_en = null,
+        public ?string $meta_description_id = null,
+        public ?string $meta_description_en = null,
     ) {}
 
     public static function fromRequest(array $validated): self
     {
-        return new self(...$validated);
+        $reflection = new \ReflectionClass(self::class);
+        $parameters = array_map(fn ($p) => $p->getName(), $reflection->getConstructor()->getParameters());
+        $filtered = array_intersect_key($validated, array_flip($parameters));
+
+        return new self(...$filtered);
     }
 
     public function toArray(): array
     {
         $data = get_object_vars($this);
-        unset($data['tag_ids']);
+        unset(
+            $data['tag_ids'],
+            $data['meta_title_id'],
+            $data['meta_title_en'],
+            $data['meta_description_id'],
+            $data['meta_description_en'],
+        );
 
         return array_filter($data, fn ($v) => $v !== null);
+    }
+
+    /**
+     * @return array<string, ?string>
+     */
+    public function seoMetaArray(): array
+    {
+        return [
+            'meta_title_id' => $this->meta_title_id ?: null,
+            'meta_title_en' => $this->meta_title_en ?: null,
+            'meta_description_id' => $this->meta_description_id ?: null,
+            'meta_description_en' => $this->meta_description_en ?: null,
+        ];
     }
 }

@@ -38,7 +38,7 @@ export function AboutHero({ profiles }: Props) {
                                     </span>
                                 </div>
                             </FadeUp>
-                            <TextReveal className="text-4xl font-black leading-[1.1] sm:text-5xl lg:text-6xl xl:text-7xl tracking-tight" delay={0.2}>
+                            <TextReveal as="h1" className="text-4xl font-black leading-[1.1] sm:text-5xl lg:text-6xl xl:text-7xl tracking-tight" delay={0.2}>
                                 {heroTitle}
                             </TextReveal>
                         </div>

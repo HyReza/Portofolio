@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\SeoService;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\MorphOne;
@@ -23,6 +24,12 @@ class Profile extends Model
         return [
             'sort_order' => 'integer',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        static::saved(fn () => SeoService::clearCache());
+        static::deleted(fn () => SeoService::clearCache());
     }
 
     // ── Relationships ──

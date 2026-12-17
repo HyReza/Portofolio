@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\SeoService;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -55,6 +56,15 @@ class Project extends Model
                 $project->slug = Str::slug($project->title_en ?: $project->title_id);
             }
         });
+
+        static::saving(function (Project $project) {
+            if ($project->status === 'published' && empty($project->published_at)) {
+                $project->published_at = now();
+            }
+        });
+
+        static::saved(fn () => SeoService::clearCache());
+        static::deleted(fn () => SeoService::clearCache());
     }
 
     // ── Relationships ──

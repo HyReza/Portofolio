@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\SeoService;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -38,6 +39,12 @@ class Certificate extends Model
             'sort_order' => 'integer',
             'show_in_cv' => 'boolean',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        static::saved(fn () => SeoService::clearCache());
+        static::deleted(fn () => SeoService::clearCache());
     }
 
     // ── Relationships ──

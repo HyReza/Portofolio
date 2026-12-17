@@ -1,4 +1,5 @@
-import { Head, Link } from '@inertiajs/react';
+import { Link } from '@inertiajs/react';
+import { SeoHead } from '@/components/SeoHead';
 import { motion } from 'framer-motion';
 import { Linkedin, ExternalLink, ThumbsUp, MessageSquare, ArrowUpRight } from 'lucide-react';
 import { useApp } from '@/hooks/useApp';
@@ -31,7 +32,22 @@ export default function LinkedinPage({ posts, li_stats = {} }: Props) {
 
     return (
         <PublicLayout>
-            <Head title="LinkedIn" />
+            <SeoHead
+                title={t('LinkedIn Posts', 'Postingan LinkedIn')}
+                description={li_stats.li_bio || t(
+                    'Professional posts, career insights, and technology thoughts shared on LinkedIn.',
+                    'Kumpulan postingan profesional, insight karier, dan pemikiran teknologi di LinkedIn.'
+                )}
+                keywords="linkedin, professional posts, tech insights, career"
+                breadcrumbs={[
+                    { name: t('Home', 'Beranda'), path: '/' },
+                    { name: 'LinkedIn', path: '/linkedin' },
+                ]}
+                schemaMarkup={{
+                    '@type': 'CollectionPage',
+                    name: t('LinkedIn Posts', 'Postingan LinkedIn'),
+                }}
+            />
 
             <section className="space-y-6 pb-12">
                 {/* Profile Header */}

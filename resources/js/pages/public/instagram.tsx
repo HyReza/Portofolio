@@ -1,4 +1,4 @@
-import { Head } from '@inertiajs/react';
+import { SeoHead } from '@/components/SeoHead';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Instagram as InstagramIcon, Heart, Play, Image as ImageIcon, Maximize2, ExternalLink } from 'lucide-react';
 import { useApp } from '@/hooks/useApp';
@@ -74,7 +74,22 @@ export default function InstagramPage({ posts, ig_stats = {} }: Props) {
 
     return (
         <PublicLayout>
-            <Head title="Instagram" />
+            <SeoHead
+                title={t('Instagram Gallery', 'Galeri Instagram')}
+                description={ig_stats.ig_bio || t(
+                    'Latest Instagram posts, highlights, and moments.',
+                    'Kumpulan postingan dan momen Instagram terbaru.'
+                )}
+                keywords="instagram, gallery, moments, updates"
+                breadcrumbs={[
+                    { name: t('Home', 'Beranda'), path: '/' },
+                    { name: 'Instagram', path: '/instagram' },
+                ]}
+                schemaMarkup={{
+                    '@type': 'CollectionPage',
+                    name: t('Instagram Gallery', 'Galeri Instagram'),
+                }}
+            />
 
             <section className="space-y-6 pb-12">
                 {/* Standard Portfolio Header */}

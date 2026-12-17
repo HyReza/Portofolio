@@ -1,4 +1,5 @@
-import { Head, usePage } from '@inertiajs/react';
+import { usePage } from '@inertiajs/react';
+import { SeoHead } from '@/components/SeoHead';
 import { useState, useEffect, useRef, useCallback, useMemo, useLayoutEffect } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Send, Reply, Edit2, MessageCircle, X, Lock, Sparkles, Code, Bold, Italic, ArrowDown, LogOut } from 'lucide-react';
@@ -226,7 +227,22 @@ export default function ChatPage() {
 
     return (
         <PublicLayout>
-            <Head title={t('Chat Room', 'Ruang Chat')} />
+            <SeoHead
+                title={t('Public Chat Room', 'Ruang Chat Publik')}
+                description={t(
+                    'Interactive public chat room and guestbook with portfolio visitors.',
+                    'Diskusi interaktif dan ruang chat publik bersama pengunjung portofolio.'
+                )}
+                keywords={t('chat room, guestbook, discussion', 'ruang chat, diskusi, buku tamu')}
+                breadcrumbs={[
+                    { name: t('Home', 'Beranda'), path: '/' },
+                    { name: t('Chat Room', 'Ruang Chat'), path: '/chat' },
+                ]}
+                schemaMarkup={{
+                    '@type': 'WebPage',
+                    name: t('Public Chat Room', 'Ruang Chat Publik'),
+                }}
+            />
 
             <section className="space-y-3 sm:space-y-5">
                 {/* Header */}
